@@ -34,7 +34,6 @@ class ETAPE {
 
 class PRATICIEN {
     +id_praticien : BIGINT <<PK>>
-    specialite : VARCHAR(100)
 }
 
 class SALLE {
@@ -90,9 +89,15 @@ class DISPONIBILITE_EQUIPEMENT {
     fin : TIMESTAMP
 }
 
+class PLANNING {
+    +id_planning : BIGINT <<PK>>
+    nom : VARCHAR(150)
+}
+
 class RENDEZ_VOUS {
     +id_rdv : BIGINT <<PK>>
-    id_etape : BIGINT <<FK, UNIQUE>>
+    id_planning : BIGINT <<FK>>
+    id_etape : BIGINT <<FK>>
     id_praticien : BIGINT <<FK>>
     id_salle : BIGINT <<FK>>
     id_equipement : BIGINT <<FK, NULL>>
@@ -100,15 +105,20 @@ class RENDEZ_VOUS {
     heure_debut : TIME
     heure_fin : TIME
 }
+class PRATICIEN_COMPETENCE {
+    +id_praticien : BIGINT <<PK, FK>>
+    +id_competence : BIGINT <<PK, FK>>
+}
 
 PATIENT "1" -- "0..1" PARCOURS
 PARCOURS "1" -- "1..*" ETAPE
 TYPE_RDV "1" -- "0..*" ETAPE
 COMPETENCE "1" -- "0..*" TYPE_RDV
-ETAPE "1" -- "0..1" RENDEZ_VOUS
+ETAPE "1" -- "0..*" RENDEZ_VOUS
 PRATICIEN "1" -- "0..*" RENDEZ_VOUS
 SALLE "1" -- "0..*" RENDEZ_VOUS
 EQUIPEMENT "0..1" -- "0..*" RENDEZ_VOUS
+PLANNING "1" -- "0..*" RENDEZ_VOUS
 TYPE_RDV "1" -- "0..*" TYPE_RDV_SALLE
 SALLE "1" -- "0..*" TYPE_RDV_SALLE
 TYPE_RDV "1" -- "0..*" TYPE_RDV_EQUIPEMENT
@@ -118,5 +128,7 @@ PATIENT "1" -- "0..*" DISPONIBILITE_PATIENT
 PRATICIEN "1" -- "0..*" DISPONIBILITE_PRATICIEN
 SALLE "1" -- "0..*" DISPONIBILITE_SALLE
 EQUIPEMENT "1" -- "0..*" DISPONIBILITE_EQUIPEMENT
+PRATICIEN "1" -- "0..*" PRATICIEN_COMPETENCE
+COMPETENCE "1" -- "0..*" PRATICIEN_COMPETENCE
 
 @enduml
