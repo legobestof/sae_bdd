@@ -1,0 +1,34 @@
+# Modèle logique de données
+
+`PK` : clé primaire ; `FK` : clé étrangère.
+
+- PATIENT(**id_patient** UUID) — identifiant pseudonymisé uniquement.
+- PARCOURS(**id_parcours**, id_patient FK UNIQUE).
+- COMPETENCE(**id_competence**, libelle).
+- TYPE_RDV(**id_type_rdv**, duree_minutes, besoins, id_competence FK).
+- ETAPE(**id_etape**, id_parcours FK, id_type_rdv FK, ordre, delai_min_minutes, delai_max_minutes).
+- PRATICIEN(**id_praticien**, specialite VARCHAR(100)).
+- SALLE(**id_salle**, type, capacite).
+- CATEGORIE_EQUIPEMENT(**categorie**).
+- EQUIPEMENT(**id_equipement**, categorie FK).
+- TYPE_RDV_SALLE(**id_type_rdv** FK, **id_salle** FK).
+- TYPE_RDV_EQUIPEMENT(**id_type_rdv** FK, **categorie** FK).
+- DISPONIBILITE_PATIENT(**id_disponibilite**, id_patient FK, debut, fin).
+- DISPONIBILITE_PRATICIEN(**id_disponibilite**, id_praticien FK, debut, fin).
+- DISPONIBILITE_SALLE(**id_disponibilite**, id_salle FK, debut, fin).
+- DISPONIBILITE_EQUIPEMENT(**id_disponibilite**, id_equipement FK, debut, fin).
+- RENDEZ_VOUS(**id_rdv**, id_etape FK UNIQUE, id_praticien FK, id_salle FK, id_equipement FK NULL, date_rdv, heure_debut, heure_fin).
+
+## Règles
+- Un patient possède au plus un parcours ; un parcours contient une ou plusieurs étapes.
+- Chaque étape correspond à un type de rendez-vous.
+- Un type de rendez-vous stocke sa durée, ses besoins et une compétence requise.
+- La spécialité VARCHAR du praticien doit correspondre au libellé de la compétence requise.
+- Les salles compatibles sont définies par TYPE_RDV_SALLE.
+- Les catégories d'équipements requises sont définies par TYPE_RDV_EQUIPEMENT.
+- Un rendez-vous affecte une étape, un praticien et une salle ; l'équipement est facultatif.
+- La date et les heures sont directement stockées dans RENDEZ_VOUS.
+- Aucun nom, prénom ou date de naissance n'est enregistré pour les patients.
+
+## Limite assumée
+Un rendez-vous ne peut référencer qu'un seul équipement. Si plusieurs équipements sont nécessaires simultanément, remplacer `id_equipement` dans RENDEZ_VOUS par une table d'association RENDEZ_VOUS_EQUIPEMENT.

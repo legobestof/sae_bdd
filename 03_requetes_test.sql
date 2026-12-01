@@ -1,50 +1,35 @@
-SELECT p.parcours_id, p.libelle, pa.code_patient,
-       e.ordre, tr.libelle AS type_rendez_vous,
-       tr.duree_minutes, e.delai_min_precedent_minutes, e.delai_max_precedent_minutes
-FROM parcours p
-JOIN patient pa ON pa.patient_id = p.patient_id
-JOIN etape e ON e.parcours_id = p.parcours_id
-JOIN type_rendez_vous tr ON tr.type_rdv_id = e.type_rdv_id
-ORDER BY p.parcours_id, e.ordre;
+-- Étapes d'un parcours
+SELECT e.id_etape,e.ordre,tr.duree_minutes,tr.besoins,c.libelle AS competence
+FROM etape e JOIN type_rdv tr USING (id_type_rdv)
+JOIN competence c USING (id_competence)
+WHERE e.id_parcours=1 ORDER BY e.ordre;
 
-SELECT tr.libelle, pr.code_praticien, pr.nom_affiche, sp.nom AS specialite
-FROM type_rendez_vous tr
-JOIN type_rdv_specialite trs ON trs.type_rdv_id = tr.type_rdv_id
-JOIN specialite sp ON sp.specialite_id = trs.specialite_id
-JOIN praticien_specialite ps ON ps.specialite_id = sp.specialite_id
-JOIN praticien pr ON pr.praticien_id = ps.praticien_id
-WHERE tr.type_rdv_id = 2
-ORDER BY pr.nom_affiche;
+-- Rendez-vous d'une date
+SELECT rv.*,p.specialite,s.type AS type_salle,s.capacite,eq.categorie
+FROM rendez_vous rv JOIN praticien p USING (id_praticien)
+JOIN salle s USING (id_salle)
+LEFT JOIN equipement eq USING (id_equipement)
+WHERE rv.date_rdv=DATE '2026-12-01' ORDER BY rv.heure_debut;
 
-SELECT pl.nom AS planning, pa.code_patient, e.ordre,
-       tr.libelle AS type_rdv, pr.nom_affiche AS praticien,
-       s.nom AS salle, rdv.debut, rdv.fin, rdv.statut
-FROM rendez_vous rdv
-JOIN planning pl ON pl.planning_id = rdv.planning_id
-JOIN etape e ON e.etape_id = rdv.etape_id
-JOIN parcours pc ON pc.parcours_id = e.parcours_id
-JOIN patient pa ON pa.patient_id = pc.patient_id
-JOIN type_rendez_vous tr ON tr.type_rdv_id = e.type_rdv_id
-JOIN praticien pr ON pr.praticien_id = rdv.praticien_id
-JOIN salle s ON s.salle_id = rdv.salle_id
-WHERE rdv.planning_id = 1
-ORDER BY rdv.debut;
+-- Salles compatibles avec un type de rendez-vous
+SELECT s.* FROM type_rdv_salle x JOIN salle s USING (id_salle)
+WHERE x.id_type_rdv=2;
 
-SELECT rdv.rendez_vous_id, tr.libelle, eq.nom, rde.quantite
-FROM rendez_vous_equipement rde
-JOIN rendez_vous rdv ON rdv.rendez_vous_id = rde.rendez_vous_id
-JOIN etape e ON e.etape_id = rdv.etape_id
-JOIN type_rendez_vous tr ON tr.type_rdv_id = e.type_rdv_id
-JOIN equipement eq ON eq.equipement_id = rde.equipement_id
-ORDER BY rdv.rendez_vous_id;
+-- Équipements correspondant aux catégories requises
+SELECT e.* FROM type_rdv_equipement x JOIN equipement e USING (categorie)
+WHERE x.id_type_rdv=2;
 
-SELECT e.etape_id, pa.code_patient, pc.libelle, e.ordre, tr.libelle
-FROM etape e
-JOIN parcours pc ON pc.parcours_id = e.parcours_id
-JOIN patient pa ON pa.patient_id = pc.patient_id
-JOIN type_rendez_vous tr ON tr.type_rdv_id = e.type_rdv_id
-WHERE NOT EXISTS (
-    SELECT 1 FROM rendez_vous rdv
-    WHERE rdv.etape_id = e.etape_id AND rdv.planning_id = 1
-)
-ORDER BY pc.parcours_id, e.ordre;
+-- Praticiens dont la spécialité correspond à la compétence requise
+SELECT p.* FROM praticien p JOIN type_rdv tr
+ ON lower(p.specialite)=lower((SELECT c.libelle FROM competence c WHERE c.id_competence=tr.id_competence))
+WHERE tr.id_type_rdv=1;
+
+-- Conflits de rendez-vous pour un même praticien
+SELECT a.id_rdv,b.id_rdv,a.id_praticien FROM rendez_vous a
+JOIN rendez_vous b ON a.id_rdv<b.id_rdv AND a.id_praticien=b.id_praticien
+AND a.date_rdv=b.date_rdv AND a.heure_debut<b.heure_fin AND b.heure_debut<a.heure_fin;
+
+-- Conflits de rendez-vous pour une même salle
+SELECT a.id_rdv,b.id_rdv,a.id_salle FROM rendez_vous a
+JOIN rendez_vous b ON a.id_rdv<b.id_rdv AND a.id_salle=b.id_salle
+AND a.date_rdv=b.date_rdv AND a.heure_debut<b.heure_fin AND b.heure_debut<a.heure_fin;
