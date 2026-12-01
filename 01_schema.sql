@@ -28,8 +28,7 @@ CREATE TABLE etape (
  CHECK (delai_min_minutes IS NULL OR delai_max_minutes IS NULL OR delai_min_minutes <= delai_max_minutes)
 );
 CREATE TABLE praticien (
- id_praticien BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
- specialite VARCHAR(100) NOT NULL
+ id_praticien BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY
 );
 CREATE TABLE salle (
  id_salle BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -73,17 +72,32 @@ CREATE TABLE disponibilite_equipement (
  id_equipement BIGINT NOT NULL REFERENCES equipement(id_equipement) ON DELETE CASCADE,
  debut TIMESTAMP NOT NULL, fin TIMESTAMP NOT NULL, CHECK (debut < fin)
 );
+CREATE TABLE planning (
+    id_planning BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    nom VARCHAR(150) NOT NULL
+);
 CREATE TABLE rendez_vous (
  id_rdv BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
- id_etape BIGINT NOT NULL UNIQUE REFERENCES etape(id_etape) ON DELETE CASCADE,
+ id_planning BIGINT NOT NULL REFERENCES planning(id_planning) ON DELETE CASCADE,
+ id_etape BIGINT NOT NULL REFERENCES etape(id_etape) ON DELETE CASCADE,
  id_praticien BIGINT NOT NULL REFERENCES praticien(id_praticien),
  id_salle BIGINT NOT NULL REFERENCES salle(id_salle),
  id_equipement BIGINT REFERENCES equipement(id_equipement),
  date_rdv DATE NOT NULL,
  heure_debut TIME NOT NULL,
  heure_fin TIME NOT NULL,
- CHECK (heure_debut < heure_fin)
+ CHECK (heure_debut < heure_fin),
+ UNIQUE (id_etape, id_planning)
 );
+
+CREATE TABLE praticien_competence (
+ id_praticien BIGINT NOT NULL REFERENCES praticien(id_praticien) ON DELETE CASCADE,
+ id_competence BIGINT NOT NULL REFERENCES competence(id_competence) ON DELETE CASCADE,
+ PRIMARY KEY (id_praticien, id_competence)
+);
+
+
+
 CREATE INDEX idx_etape_parcours ON etape(id_parcours);
 CREATE INDEX idx_rdv_date ON rendez_vous(date_rdv);
 CREATE INDEX idx_rdv_praticien_date ON rendez_vous(id_praticien, date_rdv);

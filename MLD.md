@@ -7,7 +7,7 @@
 - COMPETENCE(**id_competence**, libelle).
 - TYPE_RDV(**id_type_rdv**, duree_minutes, besoins, id_competence FK).
 - ETAPE(**id_etape**, id_parcours FK, id_type_rdv FK, ordre, delai_min_minutes, delai_max_minutes).
-- PRATICIEN(**id_praticien**, specialite VARCHAR(100)).
+- PRATICIEN(**id_praticien**).
 - SALLE(**id_salle**, type, capacite).
 - CATEGORIE_EQUIPEMENT(**categorie**).
 - EQUIPEMENT(**id_equipement**, categorie FK).
@@ -18,7 +18,7 @@
 - DISPONIBILITE_SALLE(**id_disponibilite**, id_salle FK, debut, fin).
 - DISPONIBILITE_EQUIPEMENT(**id_disponibilite**, id_equipement FK, debut, fin).
 - RENDEZ_VOUS(**id_rdv**, id_etape FK UNIQUE, id_praticien FK, id_salle FK, id_equipement FK NULL, date_rdv, heure_debut, heure_fin).
-
+- PRATICIEN_COMPETENCE(id_praticien FK, id_competence FK).
 ## Règles
 - Un patient possède au plus un parcours ; un parcours contient une ou plusieurs étapes.
 - Chaque étape correspond à un type de rendez-vous.

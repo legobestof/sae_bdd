@@ -4,7 +4,9 @@ INSERT INTO competence (libelle) VALUES ('Cardiologie'), ('Radiologie');
 INSERT INTO type_rdv (duree_minutes, besoins, id_competence) VALUES
  (30, 'Consultation médicale', 1),
  (45, 'Examen nécessitant un appareil d''imagerie', 2);
-INSERT INTO praticien (specialite) VALUES ('Cardiologie'), ('Radiologie');
+INSERT INTO praticien DEFAULT VALUES;
+INSERT INTO praticien DEFAULT VALUES;
+INSERT INTO praticien_competence VALUES (1,1), (2,2);
 INSERT INTO salle (type, capacite) VALUES ('Consultation', 2), ('Imagerie', 1);
 INSERT INTO categorie_equipement (categorie) VALUES ('Echographie'), ('Scanner');
 INSERT INTO equipement (categorie) VALUES ('Echographie'), ('Scanner');
@@ -21,6 +23,12 @@ INSERT INTO disponibilite_salle (id_salle,debut,fin) VALUES
  (1,'2026-12-01 08:00','2026-12-01 18:00'),(2,'2026-12-01 08:00','2026-12-01 18:00');
 INSERT INTO disponibilite_equipement (id_equipement,debut,fin) VALUES
  (1,'2026-12-01 08:00','2026-12-01 18:00'),(2,'2026-12-01 08:00','2026-12-01 18:00');
-INSERT INTO rendez_vous (id_etape,id_praticien,id_salle,id_equipement,date_rdv,heure_debut,heure_fin)
- VALUES (1,1,1,NULL,'2026-12-01','09:00','09:30'),
-        (2,2,2,2,'2026-12-01','10:15','11:00');
+
+INSERT INTO planning (nom) VALUES ('Planning initial');
+
+INSERT INTO rendez_vous
+(id_planning, id_etape, id_praticien, id_salle, id_equipement, date_rdv, heure_debut, heure_fin)
+VALUES
+(1, 1, 1, 1, NULL, '2026-12-01', '09:00', '09:30'),
+(1, 2, 2, 2, 2, '2026-12-01', '10:15', '11:00');
+
