@@ -25,22 +25,18 @@ Ad --|> Pl
 rectangle "Système d'aide à la planification de parcours de soins" {
   usecase "S'authentifier" as UC_AUTH
 
-  ' Accès limité à ses propres données
   usecase "Consulter son\nparcours planifié" as UC_MPARC
   usecase "Visualiser\nson planning" as UC_MPLAN
   usecase "Consulter les parcours\nde ses patients" as UC_MPAT
 
-  ' Vue d'ensemble et gestion
   usecase "Consulter patients, parcours,\nressources et disponibilités" as UC_CONS
   usecase "Visualiser le planning\n(jour / ressource / patient)" as UC_VISU
   usecase "Gérer patients, parcours\net disponibilités" as UC_GDATA
 
-  ' Planification
   usecase "Générer un planning" as UC_GEN
   usecase "Vérifier\nles contraintes" as UC_CHECK
   usecase "Sauvegarder /\nrecharger un planning" as UC_SAVE
 
-  ' Administration
   usecase "Gérer ressources\net compatibilités" as UC_GRES
   usecase "Gérer comptes\net rôles" as UC_USER
   usecase "Générer des données\nsynthétiques" as UC_SYNTH
