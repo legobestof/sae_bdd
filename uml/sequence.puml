@@ -1,0 +1,55 @@
+@startuml
+title Génération et sauvegarde d'un planning
+
+actor Planificateur as User
+participant "Interface" as UI
+participant "Backend" as BE
+database "BDD PostgreSQL" as DB
+participant "Solveur" as Solv
+
+ref over User, UI, BE, DB : Authentification et vérification du rôle
+
+User -> UI : Demander la génération du planning
+UI -> BE : genererPlanning()
+activate BE
+
+BE -> DB : Récupérer patients, parcours et étapes
+activate DB
+DB --> BE : Données des parcours
+deactivate DB
+
+BE -> DB : Récupérer ressources, compatibilités et disponibilités
+activate DB
+DB --> BE : Ressources et créneaux disponibles
+deactivate DB
+
+BE -> BE : Préparer les données du modèle
+
+BE -> Solv : lancerCalcul(donnees)
+activate Solv
+Solv --> BE : résultat (statut, affectations)
+deactivate Solv
+
+alt Solution trouvée
+    BE -> BE : Vérifier les contraintes du planning
+    BE --> UI : Proposition de planning
+    UI --> User : Afficher le planning (jour / ressource / patient)
+
+    opt Validation par le planificateur
+        User -> UI : Nommer et sauvegarder le planning
+        UI -> BE : sauvegarderPlanning(nom, affectations)
+        BE -> DB : Enregistrer le planning et les rendez-vous
+        activate DB
+        DB --> BE : Confirmation
+        deactivate DB
+        BE --> UI : Planning enregistré
+        UI --> User : Afficher confirmation
+    end
+
+else Aucune solution réalisable
+    BE --> UI : Aucune solution possible
+    UI --> User : Afficher erreur et proposer\nd'ajuster les disponibilités
+end
+
+deactivate BE
+@enduml

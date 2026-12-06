@@ -1,0 +1,67 @@
+@startuml
+title Processus de planification des parcours de soins
+
+|Planificateur|
+start
+:Se connecter à l'application;
+
+|Interface|
+:Transmettre les identifiants;
+
+|Backend|
+:Vérifier identifiants et rôle;
+
+if (Accès autorisé ?) then (oui)
+  |Interface|
+  :Afficher le tableau de bord;
+else (non)
+  |Interface|
+  :Afficher erreur d'accès;
+  stop
+endif
+
+|Planificateur|
+repeat
+  if (Modifier des données ou disponibilités ?) then (oui)
+    :Saisir / mettre à jour les données;
+    |Backend|
+    :Enregistrer les modifications en BDD;
+  else (non)
+  endif
+
+  |Planificateur|
+  :Lancer le calcul du planning;
+
+  |Backend|
+  :Charger parcours, ressources et disponibilités;
+  :Préparer l'instance pour le solveur;
+
+  |Solveur|
+  :Calculer le planning optimal;
+
+  |Backend|
+  if (Solution trouvée ?) then (oui)
+    :Vérifier le respect des contraintes;
+    |Interface|
+    :Afficher le planning proposé;
+
+    |Planificateur|
+    if (Valider ce planning ?) then (oui)
+      :Nommer et sauvegarder le planning;
+      |Backend|
+      :Sauvegarder le planning et les RDV en BDD;
+      |Interface|
+      :Confirmer l'enregistrement;
+      stop
+    else (non)
+    endif
+  else (non)
+    |Interface|
+    :Signaler qu'aucune solution n'existe;
+  endif
+
+  |Planificateur|
+repeat while (Ajuster les données et relancer ?) is (oui) not (non)
+
+stop
+@enduml
