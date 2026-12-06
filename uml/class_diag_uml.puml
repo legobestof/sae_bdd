@@ -1,0 +1,217 @@
+@startuml
+title Diagramme de classes - Planification de parcours de soins ambulatoires
+
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+' ===================== SÉCURITÉ =====================
+package "Sécurité" {
+  class Utilisateur {
+    - id : int
+    - login : String
+    - motDePasseHash : String
+    - actif : boolean
+    + authentifier(login, mdp) : boolean
+    + aPermission(action) : boolean
+  }
+
+  class Role {
+    - id : int
+    - nom : String
+  }
+
+  enum NomRole {
+    PLANIFICATEUR
+    ADMINISTRATEUR
+    PRATICIEN
+    PATIENT
+  }
+}
+
+' ===================== DONNÉES MÉTIER =====================
+package "Ressources et acteurs" {
+  class Patient {
+    - id : int
+    - pseudonyme : String
+    - preferences : String
+  }
+
+  class Praticien {
+    - id : int
+    - specialite : String
+    - capaciteMax : int
+  }
+
+  class Salle {
+    - id : int
+    - typeSalle : String
+  }
+
+  class Equipement {
+    - id : int
+    - typeEquipement : String
+    - nombreUnites : int
+  }
+
+  class Creneau {
+    - id : int
+    - date : Date
+    - heureDebut : Time
+    - heureFin : Time
+  }
+
+  class Disponibilite {
+    - id : int
+    - estDisponible : boolean
+  }
+}
+
+package "Parcours de soins" {
+  class TypeRendezVous {
+    - id : int
+    - libelle : String
+    - dureeMinutes : int
+  }
+
+  class Parcours {
+    - id : int
+    - libelle : String
+  }
+
+  class Etape {
+    - id : int
+    - ordre : int
+    - delaiMin : int
+    - delaiMax : int
+  }
+}
+
+' ===================== PLANNING =====================
+package "Planification" {
+  class Planning {
+    - id : int
+    - nom : String
+    - dateCreation : DateTime
+    - statut : StatutPlanning
+    - valeurObjectif : double
+    + ajouterRendezVous(rdv)
+    + verifierContraintes() : boolean
+    + calculerIndicateurs()
+  }
+
+  enum StatutPlanning {
+    BROUILLON
+    VALIDE
+    SAUVEGARDE
+    ARCHIVE
+  }
+
+  class RendezVous {
+    - id : int
+    - dateHeureDebut : DateTime
+    - dateHeureFin : DateTime
+  }
+}
+
+' ===================== OPTIMISATION =====================
+package "Optimisation" {
+  class ServicePlanification {
+    + genererPlanning() : Planning
+    + sauvegarderPlanning(nom, affectations)
+    + chargerPlanning(id) : Planning
+    - preparerDonnees() : InstanceProbleme
+  }
+
+  class InstanceProbleme {
+    - patients : List<Patient>
+    - ressources : List
+    - compatibilites : Map
+    - disponibilites : List<Disponibilite>
+  }
+
+  interface Solveur {
+    + lancerCalcul(instance : InstanceProbleme) : ResultatSolveur
+  }
+
+  class SolveurExact {
+    - tempsLimite : int
+  }
+
+  class Metaheuristique {
+    - nbIterations : int
+    - parametres : Map
+  }
+
+  class FonctionObjectif {
+    - poidsDelaiGlobal : double
+    - poidsAttente : double
+    - poidsContinuite : double
+    - poidsPreferences : double
+    - poidsEquilibrage : double
+    - poidsUtilisation : double
+    + evaluer(planning : Planning) : double
+  }
+
+  class ResultatSolveur {
+    - statut : StatutSolution
+    - tempsCalcul : double
+    - valeurObjectif : double
+  }
+
+  enum StatutSolution {
+    OPTIMALE
+    REALISABLE
+    INFAISABLE
+  }
+
+  class GenerateurDonnees {
+    + genererInstance(nbPatients, nbPraticiens, nbSalles) : InstanceProbleme
+  }
+}
+
+' ===================== RELATIONS SÉCURITÉ =====================
+Utilisateur "*" -- "1" Role : possède >
+Role ..> NomRole
+Utilisateur "0..1" -- "0..1" Patient : correspond à >
+Utilisateur "0..1" -- "0..1" Praticien : correspond à >
+Utilisateur "1" -- "*" Planning : crée >
+
+' ===================== RELATIONS MÉTIER =====================
+Patient "*" -- "1" Parcours : suit >
+Parcours "1" *-- "1..*" Etape : composé de >
+Etape "*" -- "1" TypeRendezVous : correspond à >
+
+TypeRendezVous "*" -- "*" Praticien : praticiens habilités >
+TypeRendezVous "*" -- "*" Salle : salles compatibles >
+TypeRendezVous "*" -- "0..*" Equipement : équipements requis >
+Salle "*" -- "*" Equipement : équipements fixes >
+
+Praticien "1" -- "*" Disponibilite
+Patient "1" -- "*" Disponibilite
+Salle "1" -- "*" Disponibilite
+Equipement "1" -- "*" Disponibilite
+Disponibilite "*" -- "1" Creneau
+
+' ===================== RELATIONS PLANNING =====================
+Planning "1" *-- "*" RendezVous : contient >
+Planning ..> StatutPlanning
+RendezVous "*" -- "1" Patient
+RendezVous "*" -- "1" Etape
+RendezVous "*" -- "1" Praticien
+RendezVous "*" -- "1" Salle
+RendezVous "*" -- "0..1" Equipement
+RendezVous "*" -- "1..*" Creneau : occupe >
+
+' ===================== RELATIONS OPTIMISATION =====================
+ServicePlanification ..> InstanceProbleme : prépare
+ServicePlanification ..> Solveur : utilise
+ServicePlanification ..> Planning : produit
+Solveur <|.. SolveurExact
+Solveur <|.. Metaheuristique
+Solveur ..> ResultatSolveur : retourne
+Solveur ..> FonctionObjectif : utilise
+ResultatSolveur ..> StatutSolution
+ResultatSolveur "1" -- "*" RendezVous : affectations
+GenerateurDonnees ..> InstanceProbleme : génère
+
+@enduml
