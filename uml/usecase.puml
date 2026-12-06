@@ -1,0 +1,75 @@
+@startuml usecase
+title Use Case
+
+left to right direction
+skinparam shadowing false
+skinparam actorStyle awesome
+skinparam usecase {
+  BackgroundColor #FFFFFF
+  BorderColor #444444
+}
+
+
+actor "Utilisateur\nauthentifié" as U
+actor "Patient" as Pa
+actor "Praticien" as Pr
+actor "Planificateur" as Pl
+actor "Administrateur" as Ad
+
+' Héritage des rôles
+Pa --|> U
+Pr --|> U
+Pl --|> U
+Ad --|> Pl
+
+rectangle "Système d'aide à la planification de parcours de soins" {
+  usecase "S'authentifier" as UC_AUTH
+
+  ' Accès limité à ses propres données
+  usecase "Consulter son\nparcours planifié" as UC_MPARC
+  usecase "Visualiser\nson planning" as UC_MPLAN
+  usecase "Consulter les parcours\nde ses patients" as UC_MPAT
+
+  ' Vue d'ensemble et gestion
+  usecase "Consulter patients, parcours,\nressources et disponibilités" as UC_CONS
+  usecase "Visualiser le planning\n(jour / ressource / patient)" as UC_VISU
+  usecase "Gérer patients, parcours\net disponibilités" as UC_GDATA
+
+  ' Planification
+  usecase "Générer un planning" as UC_GEN
+  usecase "Vérifier\nles contraintes" as UC_CHECK
+  usecase "Sauvegarder /\nrecharger un planning" as UC_SAVE
+
+  ' Administration
+  usecase "Gérer ressources\net compatibilités" as UC_GRES
+  usecase "Gérer comptes\net rôles" as UC_USER
+  usecase "Générer des données\nsynthétiques" as UC_SYNTH
+}
+
+U  --> UC_AUTH
+
+Pa --> UC_MPARC
+Pa --> UC_MPLAN
+
+Pr --> UC_MPLAN
+Pr --> UC_MPAT
+
+Pl --> UC_CONS
+Pl --> UC_VISU
+Pl --> UC_GDATA
+Pl --> UC_GEN
+Pl --> UC_SAVE
+
+Ad --> UC_GRES
+Ad --> UC_USER
+Ad --> UC_SYNTH
+
+UC_GEN ..> UC_CHECK : <<include>>
+
+note bottom of U
+  Toute action exige une authentification préalable.
+  Un patient ou un praticien n'accède qu'à ses propres
+  données (contrôle d'accès basé sur l'identité).
+end note
+
+@enduml
