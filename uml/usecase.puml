@@ -1,14 +1,7 @@
 @startuml usecase
-title Use Case
+title Use Cas
 
 left to right direction
-skinparam shadowing false
-skinparam actorStyle awesome
-skinparam usecase {
-  BackgroundColor #FFFFFF
-  BorderColor #444444
-}
-
 
 actor "Utilisateur\nauthentifié" as U
 actor "Patient" as Pa
@@ -16,7 +9,6 @@ actor "Praticien" as Pr
 actor "Planificateur" as Pl
 actor "Administrateur" as Ad
 
-' Héritage des rôles
 Pa --|> U
 Pr --|> U
 Pl --|> U
