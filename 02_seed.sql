@@ -32,3 +32,11 @@ VALUES
 (1, 1, 1, 1, NULL, '2026-12-01', '09:00', '09:30'),
 (1, 2, 2, 2, 2, '2026-12-01', '10:15', '11:00');
 
+INSERT INTO utilisateur (login, mot_de_passe_hash, role, id_patient, id_praticien) VALUES
+ ('admin',  crypt('admin123',  gen_salt('bf')), 'ADMIN',         NULL, NULL),
+ ('planif', crypt('planif123', gen_salt('bf')), 'PLANIFICATEUR', NULL, NULL),
+ ('dr1',    crypt('dr123',     gen_salt('bf')), 'PRATICIEN',     NULL, 1);
+
+INSERT INTO utilisateur (login, mot_de_passe_hash, role, id_patient)
+SELECT 'patient1', crypt('pat123', gen_salt('bf')), 'PATIENT', id_patient
+FROM patient ORDER BY id_patient LIMIT 1;

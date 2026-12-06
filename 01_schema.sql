@@ -1,5 +1,8 @@
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
+
+
+
 CREATE TABLE patient (
  id_patient UUID PRIMARY KEY DEFAULT gen_random_uuid()
 );
@@ -94,6 +97,22 @@ CREATE TABLE praticien_competence (
  id_praticien BIGINT NOT NULL REFERENCES praticien(id_praticien) ON DELETE CASCADE,
  id_competence BIGINT NOT NULL REFERENCES competence(id_competence) ON DELETE CASCADE,
  PRIMARY KEY (id_praticien, id_competence)
+);
+
+
+CREATE TABLE utilisateur (
+  id_utilisateur BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  login VARCHAR(100) NOT NULL UNIQUE,
+  mot_de_passe_hash TEXT NOT NULL,
+  role VARCHAR(20) NOT NULL
+       CHECK (role IN ('PATIENT','PRATICIEN','PLANIFICATEUR','ADMIN')),
+  id_patient   UUID   UNIQUE REFERENCES patient(id_patient)     ON DELETE CASCADE,
+  id_praticien BIGINT UNIQUE REFERENCES praticien(id_praticien) ON DELETE CASCADE,
+  CHECK (
+    (role = 'PATIENT'   AND id_patient   IS NOT NULL AND id_praticien IS NULL) OR
+    (role = 'PRATICIEN' AND id_praticien IS NOT NULL AND id_patient   IS NULL) OR
+    (role IN ('PLANIFICATEUR','ADMIN') AND id_patient IS NULL AND id_praticien IS NULL)
+  )
 );
 
 

@@ -17,4 +17,6 @@
         PRATICIEN ||--o{ DISPONIBILITE_PRATICIEN : disponibilite
         SALLE ||--o{ DISPONIBILITE_SALLE : disponibilite
         EQUIPEMENT ||--o{ DISPONIBILITE_EQUIPEMENT : disponibilite
+        PATIENT |o--o| UTILISATEUR : compte
+        PRATICIEN |o--o| UTILISATEUR : compte
 :::

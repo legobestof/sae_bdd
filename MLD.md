@@ -19,6 +19,7 @@
 - DISPONIBILITE_EQUIPEMENT(**id_disponibilite**, id_equipement FK, debut, fin).
 - RENDEZ_VOUS(**id_rdv**, id_etape FK UNIQUE, id_praticien FK, id_salle FK, id_equipement FK NULL, date_rdv, heure_debut, heure_fin).
 - PRATICIEN_COMPETENCE(id_praticien FK, id_competence FK).
+- UTILISATEUR(**id_utilisateur**, login UNIQUE, mot_de_passe_hash, role, id_patient FK UNIQUE NULL, id_praticien FK UNIQUE NULL).
 ## Règles
 - Un patient possède au plus un parcours ; un parcours contient une ou plusieurs étapes.
 - Chaque étape correspond à un type de rendez-vous.

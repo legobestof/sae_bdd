@@ -1,4 +1,3 @@
-
 @startuml
 hide methods
 
@@ -105,6 +104,15 @@ class RENDEZ_VOUS {
     heure_debut : TIME
     heure_fin : TIME
 }
+class UTILISATEUR {
+    +id_utilisateur : BIGINT <<PK>>
+    login : VARCHAR(100) <<UNIQUE>>
+    mot_de_passe_hash : TEXT
+    role : VARCHAR(20)
+    id_patient : UUID <<FK, UNIQUE, NULL>>
+    id_praticien : BIGINT <<FK, UNIQUE, NULL>>
+}
+
 class PRATICIEN_COMPETENCE {
     +id_praticien : BIGINT <<PK, FK>>
     +id_competence : BIGINT <<PK, FK>>
@@ -130,5 +138,7 @@ SALLE "1" -- "0..*" DISPONIBILITE_SALLE
 EQUIPEMENT "1" -- "0..*" DISPONIBILITE_EQUIPEMENT
 PRATICIEN "1" -- "0..*" PRATICIEN_COMPETENCE
 COMPETENCE "1" -- "0..*" PRATICIEN_COMPETENCE
+PATIENT "0..1" -- "0..1" UTILISATEUR
+PRATICIEN "0..1" -- "0..1" UTILISATEUR
 
 @enduml
