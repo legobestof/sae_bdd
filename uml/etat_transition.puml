@@ -1,0 +1,43 @@
+@startuml
+
+title Cycle de vie d'un planning
+
+skinparam shadowing false
+skinparam state {
+    BackgroundColor White
+    BorderColor #34495E
+    ArrowColor #34495E
+}
+
+state "Préparation des données" as Preparation
+state "Calcul du planning" as Calcul
+state "Vérification des contraintes" as Verification
+state "Aucune solution trouvée" as Echec
+
+state "Planning créé" as Cree
+state "Planning validé" as Valide
+state "Planning sauvegardé" as Sauvegarde
+state "Planning archivé" as Archive
+
+[*] --> Preparation : Demander la génération
+
+Preparation --> Calcul : Données chargées
+
+Calcul --> Verification : Solution trouvée
+Calcul --> Echec : Aucune solution réalisable
+
+Echec --> Preparation : Modifier les données\net relancer
+
+Verification --> Cree : Contraintes respectées
+Verification --> Preparation : Contraintes non respectées
+
+Cree --> Valide : Validation par le planificateur
+Cree --> Preparation : Modifier les paramètres\net régénérer
+
+Valide --> Sauvegarde : Enregistrer le planning
+
+Sauvegarde --> Archive : Archiver le planning
+
+Archive --> [*]
+
+@enduml
