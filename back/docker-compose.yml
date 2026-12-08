@@ -1,0 +1,16 @@
+services:
+  db:
+    image: postgres:17
+    container_name: soins-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: soins
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - soins_data:/var/lib/postgresql/data
+
+volumes:
+  soins_data:
